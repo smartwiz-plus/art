@@ -3,7 +3,7 @@ import sys
 import asyncio
 from bleak import BleakScanner
 
-PREFIX="SMARTWizArt-"
+PREFIX="SMARTWiz"
 devices=[]
 found_devices={}
 def detection_callback(device, advertisement_data):
