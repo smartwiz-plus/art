@@ -11,18 +11,19 @@
 
 > [!WARNING]
 > **Understanding EPD (Electronic Paper Display)**
-> This is a 6-color E-Ink (Spectra 6) display, NOT an LED or LCD screen. EPD panels do not emit light and rely entirely on ambient lighting, looking similar to a real printed poster. They have slow refresh times (up to ~30 seconds) and will flash visibly during updates to clear previous ghosting. If you're expecting instantaneous video-like updates or bright backlights, this product is not for you. E-Ink technology is optimized for zero-power, beautiful static ambient art.
-> *   **Color Profile:** Unlike LCDs that display millions of colors, this panel uses **6 physical pigments**. Colors have a unique **"painterly" or dithered texture** rather than smooth digital gradients. This is a characteristic of high-end Spectra 6 technology and gives the display its distinct "printed poster" aesthetic.
+> This is an E-Ink (Spectra 6) display, NOT an LED or LCD screen. EPD panels do not emit light and rely entirely on ambient lighting, looking similar to a real printed poster. They have slow refresh times (up to ~30 seconds) and will flash visibly during updates to clear previous ghosting. If you're expecting instantaneous video-like updates or bright backlights, this product is not for you. E-Ink technology is optimized for zero-power, beautiful static ambient art.
+> *   **Color Profile:** Unlike LCDs that display millions of colors, this panel uses a small number of physical pigments -- **6** on the 7.3-inch model, **9** on the 10-inch model. Colors have a unique **"painterly" or dithered texture** rather than smooth digital gradients. This is a characteristic of high-end Spectra 6 technology and gives the display its distinct "printed poster" aesthetic.
 
 <div align="center">
-    <img src="assets/sample-art.jpg" width="600px" alt="SMARTWIZ+ art sample">
+    <img src="assets/sample-art.jpg" width="440px" alt="SMARTWIZ+ art 7.3-inch (6-color) sample">
+    <img src="assets/sample-art-10inch.jpg" width="440px" alt="SMARTWIZ+ art 10-inch (9-color) sample">
 </div>
 
 ## What is this?
 
-Welcome to the official developer tools for the [SMARTWIZ+ art](https://www.disign-store.com/en/smartwiz-art/) digital frame ([See it on Amazon](https://www.amazon.com/dp/B0FPCSN9N2)). 
+Welcome to the official developer tools for the [SMARTWIZ+ art](https://www.disign-store.com/en/smartwiz-art/) digital frame ([See it on Amazon](https://www.amazon.com/dp/B0FPCSN9N2)). SMARTWIZ+ art is available in two sizes: a **7.3-inch (6-color)** model and a **10-inch (9-color)** model.
 
-This repository provides Python scripts and API documentation to let you control your 6-color E-Ink Spectra 6 display locally. We are releasing this specifically for users who want the freedom to hack, automate, and display their own generative or server-hosted content without relying on our cloud servers or the proprietary smartphone app.
+This repository provides Python scripts and API documentation to let you control your E-Ink Spectra 6 display locally, for either panel size. We are releasing this specifically for users who want the freedom to hack, automate, and display their own generative or server-hosted content without relying on our cloud servers or the proprietary smartphone app.
 
 ## Why Local Control?
 
@@ -37,7 +38,7 @@ Please be aware that activating this local mode will immediately unregister the 
 
 ## Official API Documentation (PDF)
 
-The **SMARTWIZ+ art API Developer Guide** is included in the `/docs` directory of this repository. 
+The **SMARTWIZ+ art API Developer Guide** is included in the `doc` directory of this repository. 
 
 ---
 
@@ -55,8 +56,7 @@ Before getting started, ensure your environment is equipped with:
    - **requests**: For handling HTTP API communication.
    - **cryptography**: For RSA/AES security and payload signing.
    - **Pillow**: For basic image handling in conversion scripts.
-3. **ImageMagick**: The E-Ink Spectra 6 panel requires highly specific dithering configurations. ImageMagick handles this transformation.
-4. **OpenSSL**: Needed for generating RSA 2048 key pairs.
+3. **OpenSSL**: Needed for generating RSA 2048 key pairs.
 
 ### Installation
 
@@ -64,7 +64,7 @@ You can install the Python dependencies using the following commands:
 
 ```bash
 sudo apt update
-sudo apt install imagemagick openssl
+sudo apt install openssl
 
 pip install bleak requests cryptography pillow
 pip install git+https://github.com/someburner/pyBlufi.git
@@ -89,7 +89,7 @@ Listen for BLE advertisements to retrieve the `local_name`.
 cd examples
 python3 ./scan_art_device.py
 ```
-*(References: `examples/scan_art_device.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.2)*
+*(References: `examples/scan_art_device.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.3)*
 
 ### 3. Network Connection (BLE)
 Scan for Wi-Fi networks and transmit your local SSID/Password over Bluetooth. 
@@ -98,14 +98,14 @@ Scan for Wi-Fi networks and transmit your local SSID/Password over Bluetooth.
 python3 ./get_ssid_list.py <local_name>
 python3 ./connect_wifi.py <local_name> <WIFI_SSID> <WIFI_PASSWORD>
 ```
-*(References: `examples/get_ssid_list.py` & `examples/connect_wifi.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.3)*
+*(References: `examples/get_ssid_list.py` & `examples/connect_wifi.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.4)*
 
 ### 4. Get Device Status (Obtain Device ID)
 Once connected to Wi-Fi, retrieve the unique `device_id` needed for HTTP control.
 ```bash
 python3 ./get_status.py <local_name>
 ```
-*(References: `examples/get_status.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.4)*
+*(References: `examples/get_status.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.3)*
 
 ### 5. Art Frame Registration
 Exchange RSA public keys using the `device_id`. This disconnects the official app (if registered).
@@ -116,18 +116,26 @@ python3 ./device_register.py <device_id>
 *(References: `examples/device_register.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.5)*
 
 ### 6. Converting Images for Display
-Convert standard JPG/PNG files into the mandatory 6-color hardware dithered format (`.s6`).
+Convert standard JPG/PNG files into the mandatory hardware dithered format (`.s6`), using the script that matches your panel size.
 ```bash
-python3 ./convert_image.py input_image.jpg output_image.s6
+# 7.3-inch (6-color) panel
+python3 ./convert_image_7.3inch.py input_image.jpg output_image.s6
+
+# 10-inch (9-color) panel
+python3 ./convert_image_10inch.py input_image.jpg output_image.s6
 ```
-*(References: `examples/convert_image.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.6)*
+*(References: `examples/convert_image_7.3inch.py` / `examples/convert_image_10inch.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.6)*
 
 ### 7. Displaying Images
-Upload and render the converted `.s6` payload to the frame.
+Upload and render the converted `.s6` payload to the frame, using the script that matches your panel size.
 ```bash
-python3 ./display_local_image.py <device_id> output_image.s6
+# 7.3-inch panel
+python3 ./display_local_image_7.3inch.py <device_id> output_image.s6
+
+# 10-inch panel
+python3 ./display_local_image_10inch.py <device_id> output_image.s6
 ```
-*(References: `examples/display_local_image.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.7)*
+*(References: `examples/display_local_image_7.3inch.py` / `examples/display_local_image_10inch.py`, [API Guide](doc/SMARTWIZ+art_APIDeveloperGuide.pdf) Section 4.7)*
 
 ---
 
@@ -147,8 +155,8 @@ You can build automation scripts that run via cronjobs or long-running daemons.
 
 For example, you could write a Python script that monitors a specific local folder on your PC or Home Server. The script would automatically:
 1. Scan the folder for new `JPG/PNG` images.
-2. Run the Spectra 6 ImageMagick dithering conversion automatically via `convert_image.py`.
-3. Periodically cycle through the converted `.s6` images and push them to the frame utilizing `display_local_image.py`.
+2. Run the Spectra 6 dithering conversion automatically via `convert_image_7.3inch.py` / `convert_image_10inch.py` (matching your panel size).
+3. Periodically cycle through the converted `.s6` images and push them to the frame utilizing `display_local_image_7.3inch.py` / `display_local_image_10inch.py`.
 
 > [!NOTE]
 > **Sample Implementation:** A working sample implementation will be uploaded to this repository in the future to help you get started.
@@ -171,8 +179,10 @@ The `examples/` directory contains various scripts illustrating API usage so you
 | `disconnect_wifi.py` | Commands the device to drop its current Wi-Fi connection. |
 | `device_register.py` | Exchanges RSA public keys to bind the device to your developer environment and sever ties with the official smartphone app. |
 | `device_unregister.py` | Releases your developer HTTP control, allowing the device to be re-paired with the official smartphone app cloud. |
-| `convert_image.py` | A wrapper for ImageMagick that transforms standard images into Spectra 6 specific dithered `.s6` binary payloads. |
-| `display_local_image.py` | Pushes an '.s6' file over HTTP with a signed payload to update the E-Ink display immediately. |
+| `convert_image_7.3inch.py` | Transforms standard images into Spectra 6 specific dithered `.s6` binary payloads for the 7.3-inch (6-color) panel. |
+| `convert_image_10inch.py` | Transforms standard images into Spectra 6 specific dithered `.s6` binary payloads for the 10-inch (9-color) panel. |
+| `display_local_image_7.3inch.py` | Pushes an `.s6` file over HTTP with a signed payload to update the 7.3-inch E-Ink display immediately. |
+| `display_local_image_10inch.py` | Pushes an `.s6` file over HTTP with a signed payload to update the 10-inch E-Ink display immediately. |
 | `HomeAssistant/display_weather_info.py` | Fetches weather data from the Home Assistant API and displays it on the frame. |
 | `HomeAssistant/display_calendar_event.py` | Fetches calendar events from the Home Assistant API and displays them on the frame. |
 | `HomeAssistant/display_camera_snapshot.py` | Fetches a camera snapshot from the Home Assistant API and displays it on the frame. |
