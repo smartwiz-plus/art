@@ -46,7 +46,6 @@ def send_device_register_request(api_url, request_id, request_utc, app_private_k
 
     try:
         response = requests.post(api_url, data=contents, headers=headers, timeout=60)
-        print(f"Device register response: {response.status_code} {response.text}")
     except requests.exceptions.Timeout:
         return None
     except requests.exceptions.RequestException as e:

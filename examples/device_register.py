@@ -49,17 +49,23 @@ if __name__ == "__main__":
         request_utc = epd_util.get_current_request_utc()
         response = epd_util.send_device_register_request(api_url, request_id, request_utc, app_private_key, app_public_key)
         if response is None:
-            print("device_register_request failed")
+            print(f"{{\"result\": false, \"message\": \"Failed to register device\"}}")
             sys.exit(1)
 
         json_resp = response.json()
+        if not json_resp.get("result", False):
+            print(json_resp)
+            sys.exit(1)
+
         base64_epd_public_key = json_resp["public_key"]
         epd_public_key_bin = base64.b64decode(base64_epd_public_key)
         epd_public_key_file_path = f"{art_sdk_root}/epd_public_key.der"
         with open(epd_public_key_file_path, "wb") as f:
             f.write(epd_public_key_bin)
 
+        print("{\"result\": true, \"message\": \"Device registered successfully\"}")
         sys.exit(0)
     except Exception as e:
-        print(f"Device register failed: {e}")
+        print(e.print_exc())
+        print(f"{{\"result\": false, \"message\": \"{e}\"}}")
         sys.exit(1)

@@ -26,7 +26,7 @@ if __name__ == "__main__":
         private_key_path         = f"{art_sdk_root}/app_private.der"
         app_public_key_file_path = f"{art_sdk_root}/app_public.der"
         if not os.path.exists(private_key_path):
-            print("app_private.der not found")
+            print(f"{{\"result\": false, \"message\": \"app_private.der not found\"}}")
             sys.exit(-1)
 
         app_private_key = None
@@ -34,7 +34,7 @@ if __name__ == "__main__":
             app_private_key = load_der_private_key(f.read(), password=None)
 
         if not os.path.exists(app_public_key_file_path):
-            print("app_public.der not found")
+            print(f"{{\"result\": false, \"message\": \"app_public.der not found\"}}")
             sys.exit(-1)
 
         app_public_key = None
@@ -49,7 +49,8 @@ if __name__ == "__main__":
         if os.path.exists(epd_public_key_file_path):
             os.remove(epd_public_key_file_path)
 
+        print("{\"result\": true, \"message\": \"Device unregistered successfully\"}")
         sys.exit(0)
     except Exception as e:
-        print(f"Device unregister failed: {e}")
+        print(f"{{\"result\": false, \"message\": \"{e}\"}}")
         sys.exit(1)
